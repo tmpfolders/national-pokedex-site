@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="National Pokédex — all 1,025 Pokémon with latest entries, competitive singles builds, and chase cards from every English, Japanese, and Simplified Chinese set." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fff' stroke='%2314181f' stroke-width='6'/%3E%3Cpath d='M4 50a46 46 0 0 1 92 0z' fill='%23d92323'/%3E%3Crect x='4' y='47' width='92' height='6' fill='%2314181f'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%23fff' stroke='%2314181f' stroke-width='6'/%3E%3C/svg%3E" />
+<title>National Pokédex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e8ecf1; --surface:#ffffff; --surface-2:#f2f5f9;
+    --text:#14181f; --dim:#5b6572; --border:#d3dae3;
+    --accent:#d92323; --accent-dark:#a81616; --signal:#ffcb05; --ink:#14181f;
+    --gold:#9a7200; --up:#2e7d32;
+    --font-display:"Archivo",system-ui,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101318; --surface:#1e242e; --surface-2:#262e3a;
+      --text:#eef2f7; --dim:#9aa7b8; --border:#333e4e;
+      --accent:#e8352c; --accent-dark:#b91f18; --ink:#0b0e13;
+      --gold:#ffcb05; --up:#7bc47f;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,select,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:none;padding:0;min-height:36px}
+  select{min-height:36px}
+  .wrap{max-width:72rem;margin:0 auto;padding:0 1rem}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Header band */
+  header.band{background:var(--accent);color:#fff}
+  .band-inner{padding-top:.75rem;padding-bottom:1rem}
+  .band-row{display:flex;align-items:center;gap:.75rem}
+  .pokeball{position:relative;width:44px;height:44px;flex-shrink:0;overflow:hidden;
+    border-radius:50%;border:3px solid var(--ink);background:#fff}
+  .pokeball::before{content:"";position:absolute;inset:0 0 50% 0;background:var(--accent-dark)}
+  .pokeball::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;
+    transform:translateY(-50%);background:var(--ink)}
+  .pokeball i{position:absolute;left:50%;top:50%;width:14px;height:14px;z-index:1;
+    transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--ink);background:#fff}
+  .band-kicker{margin:0;font-family:var(--font-mono);font-size:11px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.85)}
+  .band-counts{margin:2px 0 0;font-size:14px;color:rgba(255,255,255,.92)}
+  @media(min-width:640px){.band-counts{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+  .band-main{min-width:0;flex:1}
+  .band-btn{flex-shrink:0;border-radius:999px;background:rgba(0,0,0,.25);color:#fff;
+    padding:0 .9rem;font-size:14px;font-weight:700}
+  .band-btn:disabled{opacity:.6;cursor:default}
+  .search{margin-top:.75rem;display:block}
+  .search input{width:100%;border-radius:999px;border:2px solid var(--ink);background:#fff;
+    padding:.65rem 1rem;font-size:16px;color:#14181f;min-height:44px}
+  .search input::placeholder{color:#5b6572}
+  .band-status{margin:.5rem 0 0;font-size:14px;color:rgba(255,255,255,.92)}
+
+  main{padding-bottom:2.5rem}
+  .notice{margin-top:.75rem;border-radius:.75rem;background:var(--surface);
+    padding:.75rem 1rem;font-size:14px}
+  .loading{padding:4rem 0;text-align:center;color:var(--dim)}
+
+  /* Filters */
+  .filters{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+  .filters select{border-radius:999px;border:1px solid var(--border);background:var(--surface);
+    padding:.35rem .75rem;font-size:14px;font-weight:600;text-transform:capitalize}
+  .pill{border-radius:999px;padding:.35rem .8rem;font-size:14px;font-weight:700;
+    border:1px solid var(--border);background:var(--surface)}
+  .pill[aria-pressed="true"].fav{background:var(--signal);color:#14181f;border-color:transparent}
+  .pill[aria-pressed="true"].caught{background:var(--ink);color:#fff;border-color:transparent}
+  .shown{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--dim)}
+
+  /* Grid */
+  .grid{margin-top:1rem;display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:1280px){.grid{grid-template-columns:repeat(5,1fr)}}
+  .tile{position:relative;overflow:hidden;border-radius:1rem;background:var(--surface)}
+  .tile-open{display:block;width:100%;text-align:left;padding:.5rem .75rem .75rem;min-height:0}
+  .tile-top{display:flex;justify-content:space-between;align-items:baseline;padding-right:2rem}
+  .dexno{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--dim)}
+  .gen{font-family:var(--font-mono);font-size:11px;color:var(--dim)}
+  .tile-art{display:flex;height:6rem;align-items:center;justify-content:center}
+  .tile-art img{width:6rem;height:6rem;object-fit:contain;image-rendering:pixelated}
+  .tile-name{display:block;font-family:var(--font-display);font-size:18px;font-weight:800;
+    line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .types{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.25rem}
+  .type-chip{display:inline-block;border-radius:999px;padding:.1rem .5rem;font-size:11px;
+    font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#fff}
+  .build-badge{display:inline-block;margin-top:.5rem;border-radius:.375rem;padding:.1rem .4rem;
+    font-family:var(--font-mono);font-size:11px;font-weight:600;background:var(--ink);color:var(--signal)}
+  .build-badge.suggested{background:var(--surface-2);color:var(--dim)}
+  .tile-chase{display:block;margin-top:.25rem;font-family:var(--font-mono);font-size:11px;
+    font-weight:700;color:var(--gold)}
+  .tile-marks{position:absolute;right:.25rem;top:2rem;display:flex;flex-direction:column}
+  .tile-marks button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+    border-radius:50%;font-size:18px;color:var(--dim)}
+  .tile-marks button.fav-on{color:#e0a800}
+  .tile-marks button.caught-on{color:var(--accent);font-size:16px;font-weight:700}
+  .more-row{margin-top:1.5rem;text-align:center}
+  .more-btn{border-radius:999px;background:var(--ink);color:#fff;padding:.6rem 1.5rem;
+    font-family:var(--font-display);font-weight:800}
+  footer.site{margin-top:2.5rem;text-align:center;font-family:var(--font-mono);
+    font-size:11px;line-height:1.7;color:var(--dim)}
+
+  /* Detail */
+  .detail{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);color:var(--text);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .detail[hidden]{display:none}
+  .detail-band{background:var(--accent);color:#fff;position:sticky;top:0;z-index:2}
+  .detail-band-inner{max-width:48rem;margin:0 auto;padding:.75rem 1rem;
+    display:flex;align-items:center;gap:.5rem}
+  .round-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:20px;font-weight:700}
+  .nav-btn{height:40px;border-radius:999px;background:rgba(0,0,0,.25);color:#fff;
+    padding:0 .8rem;font-weight:700}
+  .nav-btn:disabled{opacity:.4;cursor:default}
+  .detail-dexno{font-family:var(--font-mono);font-size:14px;font-weight:600}
+  .detail-nav{margin-left:auto;display:flex;gap:.5rem}
+  .detail-body{max-width:48rem;margin:0 auto;padding:0 1rem 2rem}
+  .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:1rem}
+  .hero img{width:14rem;height:14rem;object-fit:contain}
+  @media(min-width:640px){.hero img{width:18rem;height:18rem}}
+  .hero h2{margin:.5rem 0 0;font-family:var(--font-display);font-size:36px;font-weight:900;line-height:1}
+  .hero .genus{margin:.25rem 0 0;font-size:14px;color:var(--dim)}
+  .hero .types{margin-top:.5rem;justify-content:center}
+  .hero-marks{margin-top:.75rem;display:flex;gap:.5rem}
+  .mark-btn{border-radius:999px;padding:.4rem 1rem;font-size:14px;font-weight:700;
+    border:1px solid var(--border);background:var(--surface)}
+  .mark-btn.fav-on{background:var(--signal);color:#14181f;border-color:transparent}
+  .mark-btn.caught-on{background:var(--ink);color:#fff;border-color:transparent}
+  .card{margin-top:1rem;border-radius:1.5rem;background:var(--surface);padding:1.25rem}
+  .card h3.kicker,.kicker{margin:0;font-family:var(--font-mono);font-size:11px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.18em;color:var(--dim)}
+  .flavor{margin:.5rem 0 0;font-size:16px;line-height:1.6}
+  .stats{margin-top:.75rem;display:flex;flex-direction:column;gap:.4rem}
+  .stat-row{display:flex;align-items:center;gap:.5rem;font-size:14px}
+  .stat-row .lab{width:2.25rem;font-family:var(--font-mono);font-weight:600}
+  .stat-row .val{width:2.25rem;text-align:right;font-family:var(--font-mono)}
+  .stat-bar{flex:1;height:.625rem;border-radius:999px;background:var(--surface-2);overflow:hidden}
+  .stat-bar i{display:block;height:100%;border-radius:999px}
+  .abilities{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.4rem}
+  .ability{border-radius:999px;background:var(--surface-2);padding:.25rem .65rem;
+    font-size:14px;font-weight:600}
+  .ability small{color:var(--dim);font-size:12px}
+
+  /* Build card */
+  .build-card{margin-top:1rem;border-radius:1.5rem;background:var(--ink);color:#fff;
+    padding:1.25rem;overflow:hidden}
+  .build-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .75rem}
+  .build-head h3{margin:0;font-family:var(--font-display);font-size:24px;font-weight:900}
+  .build-tag{border-radius:.375rem;background:var(--signal);color:#14181f;padding:.1rem .4rem;
+    font-family:var(--font-mono);font-size:11px;font-weight:700}
+  .build-form{font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,.7)}
+  .build-note{margin:.25rem 0 0;font-size:14px;color:rgba(255,255,255,.75)}
+  .build-grid{margin:1rem 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+  @media(min-width:640px){.build-grid{grid-template-columns:repeat(4,1fr)}}
+  .build-grid dt{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;
+    letter-spacing:.05em;color:rgba(255,255,255,.6)}
+  .build-grid dd{margin:.15rem 0 0;font-family:var(--font-display);font-size:18px;font-weight:800}
+  .eviv{margin-top:1rem;border-radius:1rem;background:rgba(255,255,255,.1);overflow:hidden}
+  .eviv table{width:100%;border-collapse:collapse;text-align:center;
+    font-family:var(--font-mono);font-size:14px}
+  .eviv th,.eviv td{padding:.4rem .25rem;font-weight:600}
+  .eviv thead th{color:rgba(255,255,255,.6)}
+  .eviv tbody th{text-align:left;padding-left:.5rem;color:rgba(255,255,255,.6)}
+  .eviv tbody tr{border-top:1px solid rgba(255,255,255,.1)}
+  .eviv td.hot{font-weight:700;color:var(--signal)}
+  .moves{margin-top:1rem}
+  .moves h4{margin:0;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;
+    letter-spacing:.05em;color:rgba(255,255,255,.6)}
+  .moves ul{margin:.4rem 0 0;padding:0;list-style:none;display:grid;gap:.4rem}
+  @media(min-width:640px){.moves ul{grid-template-columns:repeat(2,1fr)}}
+  .moves li{border-radius:.75rem;background:rgba(255,255,255,.1);padding:.5rem .75rem;font-weight:600}
+  .copy-btn{margin-top:1.25rem;border-radius:999px;background:var(--signal);color:#14181f;
+    padding:.6rem 1.25rem;font-family:var(--font-display);font-weight:800}
+  .copy-status{margin:.5rem 0 0;font-size:14px;color:rgba(255,255,255,.85)}
+  .alt-sets{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.4rem}
+  .alt-btn{border-radius:999px;padding:.4rem .8rem;font-size:14px;font-weight:600;
+    background:var(--surface-2)}
+  .alt-btn[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .note-area{margin-top:.5rem;width:100%;border-radius:1rem;border:1px solid var(--border);
+    background:var(--surface-2);padding:.5rem .75rem;font-size:16px;resize:vertical}
+  .save-btn{margin-top:.5rem;border-radius:999px;background:var(--ink);color:#fff;
+    padding:.5rem 1.25rem;font-family:var(--font-display);font-weight:800}
+  .save-btn:disabled{opacity:.4;cursor:default}
+
+  /* Chase */
+  .chase-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem}
+  .chase-head h3{margin:0;font-family:var(--font-display);font-size:24px;font-weight:900}
+  .chase-sub{font-size:14px;color:var(--dim)}
+  .update-btn{margin-left:auto;border-radius:999px;border:1px solid var(--border);
+    padding:.25rem .8rem;font-size:14px;font-weight:700;background:var(--surface)}
+  .update-btn:disabled{opacity:.6;cursor:default}
+  .chase-status{margin:.5rem 0 0;font-size:14px;color:var(--dim)}
+  .chase-error{margin:.5rem 0 0;font-size:14px;color:var(--accent)}
+  .top-chase{margin-top:1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+  .top-chase article{min-width:0}
+  .card-img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:.5rem;display:block;
+    background:var(--surface-2)}
+  .card-img-fallback{display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:var(--font-mono);font-size:10px;line-height:1.3;color:var(--dim);padding:.25rem}
+  .top-lab{margin:.4rem 0 0;font-family:var(--font-mono);font-size:10px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+  .top-price{margin:0;font-family:var(--font-display);font-size:18px;font-weight:900;line-height:1.2}
+  .top-name{margin:0;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-set{margin:0;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chase-filters{margin-top:1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+  .tab{border-radius:999px;padding:.4rem .8rem;font-size:14px;font-weight:700;background:var(--surface-2)}
+  .tab[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .chase-filters select{border-radius:999px;border:1px solid var(--border);
+    background:var(--surface);padding:.35rem .75rem;font-size:14px;font-weight:600}
+  .priced-btn{border-radius:999px;padding:.4rem .8rem;font-size:14px;font-weight:700;
+    background:var(--surface-2)}
+  .priced-btn[aria-pressed="true"]{background:var(--signal);color:#14181f}
+  .chase-list{margin:.75rem 0 0;padding:0;list-style:none}
+  .chase-list li{display:flex;align-items:center;gap:.75rem;padding:.65rem 0;
+    border-top:1px solid var(--border)}
+  .chase-list li:first-child{border-top:none}
+  .chase-thumb{width:3.5rem;height:4.875rem;flex-shrink:0;border-radius:.375rem;object-fit:cover;
+    background:var(--surface-2)}
+  .chase-thumb.card-img-fallback{aspect-ratio:auto}
+  .chase-main{min-width:0;flex:1}
+  .chase-name{margin:0;font-family:var(--font-display);font-weight:800;line-height:1.2;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .chase-name .en{font-weight:600;color:var(--dim)}
+  .chase-set{margin:0;font-size:14px;color:var(--dim);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .chase-meta{margin:0;font-family:var(--font-mono);font-size:11px;color:var(--dim);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chase-price{width:6.5rem;flex-shrink:0;text-align:right}
+  .chase-price .amt{margin:0;font-family:var(--font-display);font-size:18px;font-weight:900;line-height:1.2}
+  .chase-price .sub{margin:0;font-family:var(--font-mono);font-size:10px;line-height:1.35;color:var(--dim)}
+  .chase-price .chg{margin:0;font-family:var(--font-mono);font-size:10px;font-weight:700}
+  .chg.up{color:var(--up)} .chg.down{color:var(--accent)}
+  .unpriced{margin:0;font-family:var(--font-mono);font-size:11px;color:var(--dim)}
+  .chase-foot{margin:1rem 0 0;font-family:var(--font-mono);font-size:11px;line-height:1.7;color:var(--dim)}
+  @media(max-width:420px){.chase-price{width:5.5rem}.chase-thumb{width:3rem;height:4.2rem}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap band-inner">
+    <div class="band-row">
+      <div class="pokeball" aria-hidden="true"><i></i></div>
+      <div class="band-main">
+        <p class="band-kicker">National Pokédex · Competitive singles</p>
+        <p class="band-counts" id="counts">Loading the dex…</p>
+      </div>
+      <button type="button" class="band-btn" id="header-update" aria-label="Update chase-card prices from CardCorpus">Update prices</button>
+    </div>
+    <label class="search">
+      <span class="sr-only">Search by name or dex number</span>
+      <input type="search" id="search" placeholder="Search name or #025…" autocomplete="off" />
+    </label>
+    <p class="band-status" id="band-status" role="status" hidden></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="notice" id="notice" role="status" hidden></p>
+  <div id="app"><p class="loading">Loading…</p></div>
+  <footer class="site" id="site-footer"></footer>
+</main>
+
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="Pokémon detail"></div>
+
+<script>
+"use strict";
+/* National Pokédex — static GitHub Pages edition.
+   Data snapshot in assets/data/ (PokéAPI + Smogon/Showdown sets + CardCorpus
+   chase cards). Favorites / caught / notes save in this browser (localStorage).
+   "Update prices" re-fetches chase cards live from CardCorpus for this visit. */
+
+var TYPES = ["normal","fire","water","electric","grass","ice","fighting","poison",
+  "ground","flying","psychic","bug","rock","ghost","dragon","dark","steel","fairy"];
+var TYPE_COLORS = {normal:"#9099a1",fire:"#ff9c54",water:"#4d90d5",electric:"#f3d23b",
+  grass:"#63bb5b",ice:"#74cec0",fighting:"#ce4069",poison:"#ab6ac8",ground:"#d97746",
+  flying:"#8fa8dd",psychic:"#f97176",bug:"#90c12c",rock:"#c7b78b",ghost:"#5269ac",
+  dragon:"#0a6dc4",dark:"#5a5366",steel:"#5a8ea1",fairy:"#ec8fe6"};
+var STAT_LABELS = ["HP","Atk","Def","SpA","SpD","Spe"];
+var ROMAN = ["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
+var CATALOG_LABELS = ["English","Japanese","简体中文"];
+var SET_TYPE_LABELS = {expansion:"Expansion",special_expansion:"Special expansion",
+  promo:"Promo",deck:"Deck",box:"Box",prize:"Prize",tie_in:"Tie-in",energy:"Energy"};
+var GEN_RANGES = [[1,151],[152,251],[252,386],[387,493],[494,649],[650,721],[722,809],[810,905],[906,1025]];
+var FLAVOR_VERSIONS = {"legends-za":"Legends: Z-A","legends-arceus":"Legends: Arceus"};
+
+function chunkOf(id){ for (var i=0;i<GEN_RANGES.length;i++)
+  if (id>=GEN_RANGES[i][0] && id<=GEN_RANGES[i][1]) return i+1; return 9; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function dexNo(id){ return "#"+String(id).padStart(4,"0"); }
+function moneyUsd(v){ return v>=100 ? "$"+Math.round(v).toLocaleString() : "$"+v.toFixed(2); }
+function moneyEur(v){ return v>=100 ? "€"+Math.round(v).toLocaleString() : "€"+v.toFixed(2); }
+function spriteUrl(id){ return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+id+".png"; }
+function artworkUrl(id){ return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/"+id+".png"; }
+function cardImgUrl(pictureId){ return "https://img.cardcorpus.com/s1/480/"+pictureId+".avif"; }
+function flavorVersionLabel(v){
+  if (!v) return "";
+  if (FLAVOR_VERSIONS[v]) return FLAVOR_VERSIONS[v];
+  return v.split("-").map(function(w){ return w.charAt(0).toUpperCase()+w.slice(1); }).join(" ");
+}
+
+/* ---- personal marks (localStorage, memory fallback) ---- */
+var MARKS_KEY = "national-pokedex-marks-v1";
+var marks = {};
+try { marks = JSON.parse(localStorage.getItem(MARKS_KEY) || "{}") || {}; } catch(e){ marks = {}; }
+function saveMarks(){ try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch(e){} }
+function mark(id){ return marks[id] || {}; }
+function setMark(id, patch){
+  var m = Object.assign({}, marks[id] || {}, patch);
+  if (!m.f && !m.c && !m.n) delete marks[id]; else marks[id] = m;
+  saveMarks();
+}
+
+/* ---- state ---- */
+var state = {
+  meta:null, pokemon:[], byId:{}, sets:null,
+  detailChunks:{}, chaseChunks:{}, chaseOverride:null, pricesRefreshed:false,
+  search:"", generation:0, type:"", source:"all",
+  favoritesOnly:false, caughtOnly:false, sort:"dex", limit:60,
+  selectedId:null
+};
+var appEl = document.getElementById("app");
+var detailEl = document.getElementById("detail");
+var noticeEl = document.getElementById("notice");
+var bandStatusEl = document.getElementById("band-status");
+
+function notice(msg){
+  if (!msg){ noticeEl.hidden = true; noticeEl.textContent = ""; return; }
+  noticeEl.hidden = false; noticeEl.textContent = msg;
+}
+function bandStatus(msg){
+  if (!msg){ bandStatusEl.hidden = true; bandStatusEl.textContent = ""; return; }
+  bandStatusEl.hidden = false; bandStatusEl.textContent = msg;
+}
+
+/* Summary row: [id,name,gen,types,bst,src,buildGen,buildFormat,topChase,setCount] */
+function summary(id){ return state.byId[id]; }
+function counts(){
+  var fav=0, caught=0;
+  for (var k in marks){ if (marks[k].f) fav++; if (marks[k].c) caught++; }
+  return {fav:fav, caught:caught};
+}
+function renderCounts(){
+  var c = counts(), m = state.meta;
+  document.getElementById("counts").textContent =
+    m.total.toLocaleString()+" Pokémon · "+m.smogon+" Smogon builds · ★ "+c.fav+
+    " · Caught "+c.caught+" · Chase: "+m.chaseSets.toLocaleString()+" sets";
+}
+function renderFooter(){
+  var m = state.meta;
+  document.getElementById("site-footer").innerHTML =
+    "Entries, types &amp; stats: PokéAPI · Builds: Smogon analyses via Pokémon Showdown"+
+    " · Dex snapshot "+esc(m.generated)+"<br>"+
+    "Pokémon without a Smogon singles set show a suggested starter build derived from base stats.<br>"+
+    "Chase cards: CardCorpus catalogue · Prices: TCGplayer market (USD) / Cardmarket trend (EUR), raw ungraded, as of "+
+    esc(m.priceDay)+(state.pricesRefreshed ? " (refreshed this visit)" : "")+".<br>"+
+    "Favorites, caught marks, and notes save in this browser.";
+}
+
+function typeChips(types){
+  return types.map(function(t){
+    return '<span class="type-chip" style="background:'+(TYPE_COLORS[t]||"#888")+'">'+esc(t)+"</span>";
+  }).join("");
+}
+
+function filtered(){
+  var q = state.search.trim().toLowerCase().replace(/^#0*/,"");
+  var list = state.pokemon.filter(function(p){
+    if (state.generation && p[2] !== state.generation) return false;
+    if (state.type && p[3].indexOf(state.type) === -1) return false;
+    if (state.source === "smogon" && p[5] !== 1) return false;
+    if (state.source === "suggested" && p[5] !== 0) return false;
+    if (state.favoritesOnly && !mark(p[0]).f) return false;
+    if (state.caughtOnly && !mark(p[0]).c) return false;
+    if (q){
+      var nameHit = p[1].toLowerCase().indexOf(q) !== -1;
+      var idHit = /^\d+$/.test(q) && String(p[0]).indexOf(q) === 0;
+      if (!nameHit && !idHit) return false;
+    }
+    return true;
+  });
+  if (state.sort === "name") list.sort(function(a,b){ return a[1].localeCompare(b[1]); });
+  else if (state.sort === "bst") list.sort(function(a,b){ return b[4]-a[4] || a[0]-b[0]; });
+  else if (state.sort === "chase") list.sort(function(a,b){
+    return (b[8]==null?-1:b[8]) - (a[8]==null?-1:a[8]) || a[0]-b[0]; });
+  else list.sort(function(a,b){ return a[0]-b[0]; });
+  return list;
+}
+
+function tileHtml(p){
+  var m = mark(p[0]);
+  var badge = p[5] === 1
+    ? '<span class="build-badge">Gen '+p[6]+" "+esc(p[7])+"</span>"
+    : '<span class="build-badge suggested">Suggested build</span>';
+  var chase = p[8] != null
+    ? '<span class="tile-chase">Top chase '+moneyUsd(p[8])+" · "+p[9]+" sets</span>" : "";
+  return '<article class="tile">'+
+    '<button type="button" class="tile-open" data-open="'+p[0]+'" aria-label="Open '+esc(p[1])+'">'+
+      '<span class="tile-top"><span class="dexno">'+dexNo(p[0])+'</span>'+
+      '<span class="gen">Gen '+ROMAN[p[2]]+"</span></span>"+
+      '<span class="tile-art"><img src="'+spriteUrl(p[0])+'" alt="'+esc(p[1])+' sprite" loading="lazy"></span>'+
+      '<span class="tile-name">'+esc(p[1])+"</span>"+
+      '<span class="types">'+typeChips(p[3])+"</span>"+badge+chase+
+    "</button>"+
+    '<div class="tile-marks">'+
+      '<button type="button" data-fav="'+p[0]+'" aria-pressed="'+!!m.f+'" class="'+(m.f?"fav-on":"")+
+        '" aria-label="'+(m.f?"Unfavorite ":"Favorite ")+esc(p[1])+'">'+(m.f?"★":"☆")+"</button>"+
+      '<button type="button" data-caught="'+p[0]+'" aria-pressed="'+!!m.c+'" class="'+(m.c?"caught-on":"")+
+        '" aria-label="'+(m.c?"Mark ":"Mark ")+esc(p[1])+(m.c?" not caught":" caught")+'">'+(m.c?"●":"○")+"</button>"+
+    "</div></article>";
+}
+
+function renderGrid(){
+  var list = filtered();
+  var shown = list.slice(0, state.limit);
+  var genOpts = '<option value="0">All generations</option>' +
+    [1,2,3,4,5,6,7,8,9].map(function(g){
+      return '<option value="'+g+'"'+(state.generation===g?" selected":"")+">Gen "+ROMAN[g]+"</option>";
+    }).join("");
+  var typeOpts = '<option value="">All types</option>' + TYPES.map(function(t){
+    return '<option value="'+t+'"'+(state.type===t?" selected":"")+">"+t+"</option>";
+  }).join("");
+  function sel(val, cur){ return val===cur ? " selected" : ""; }
+  var html =
+    '<div class="filters">'+
+      '<label><span class="sr-only">Generation</span><select id="f-gen" aria-label="Generation">'+genOpts+"</select></label>"+
+      '<label><span class="sr-only">Type</span><select id="f-type" aria-label="Type">'+typeOpts+"</select></label>"+
+      '<label><span class="sr-only">Build source</span><select id="f-source" aria-label="Build source">'+
+        '<option value="all"'+sel("all",state.source)+">All builds</option>"+
+        '<option value="smogon"'+sel("smogon",state.source)+">Smogon sets only</option>"+
+        '<option value="suggested"'+sel("suggested",state.source)+">Suggested only</option></select></label>"+
+      '<label><span class="sr-only">Sort</span><select id="f-sort" aria-label="Sort">'+
+        '<option value="dex"'+sel("dex",state.sort)+">Dex number</option>"+
+        '<option value="name"'+sel("name",state.sort)+">Name A–Z</option>"+
+        '<option value="bst"'+sel("bst",state.sort)+">Base stat total</option>"+
+        '<option value="chase"'+sel("chase",state.sort)+">Top chase price</option></select></label>"+
+      '<button type="button" class="pill fav" id="f-fav" aria-pressed="'+state.favoritesOnly+'">★ Favorites</button>'+
+      '<button type="button" class="pill caught" id="f-caught" aria-pressed="'+state.caughtOnly+'">Caught</button>'+
+      '<span class="shown">'+list.length.toLocaleString()+" shown</span>"+
+    "</div>";
+  if (!list.length){
+    html += '<p class="loading">No Pokémon match those filters.</p>';
+  } else {
+    html += '<div class="grid">'+shown.map(tileHtml).join("")+"</div>";
+    if (list.length > shown.length){
+      html += '<div class="more-row"><button type="button" class="more-btn" id="show-more">'+
+        "Show more ("+shown.length+" of "+list.length.toLocaleString()+")</button></div>";
+    }
+  }
+  appEl.innerHTML = html;
+  renderCounts();
+
+  function resetLimit(){ state.limit = 60; }
+  document.getElementById("f-gen").addEventListener("change", function(e){
+    state.generation = Number(e.target.value); resetLimit(); renderGrid(); });
+  document.getElementById("f-type").addEventListener("change", function(e){
+    state.type = e.target.value; resetLimit(); renderGrid(); });
+  document.getElementById("f-source").addEventListener("change", function(e){
+    state.source = e.target.value; resetLimit(); renderGrid(); });
+  document.getElementById("f-sort").addEventListener("change", function(e){
+    state.sort = e.target.value; resetLimit(); renderGrid(); });
+  document.getElementById("f-fav").addEventListener("click", function(){
+    state.favoritesOnly = !state.favoritesOnly; resetLimit(); renderGrid(); });
+  document.getElementById("f-caught").addEventListener("click", function(){
+    state.caughtOnly = !state.caughtOnly; resetLimit(); renderGrid(); });
+  var more = document.getElementById("show-more");
+  if (more) more.addEventListener("click", function(){ state.limit += 60; renderGrid(); });
+  appEl.querySelectorAll("[data-open]").forEach(function(btn){
+    btn.addEventListener("click", function(){ openDetail(Number(btn.getAttribute("data-open"))); });
+  });
+  appEl.querySelectorAll("[data-fav]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = Number(btn.getAttribute("data-fav"));
+      setMark(id, {f: !mark(id).f}); renderGrid();
+    });
+  });
+  appEl.querySelectorAll("[data-caught]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = Number(btn.getAttribute("data-caught"));
+      setMark(id, {c: !mark(id).c}); renderGrid();
+    });
+  });
+}
+
+/* ---- data loading ---- */
+function fetchJson(path){
+  return fetch(path).then(function(res){
+    if (!res.ok) throw new Error("HTTP "+res.status+" for "+path);
+    return res.json();
+  });
+}
+function loadDetailChunk(id){
+  var chunk = chunkOf(id);
+  if (!state.detailChunks[chunk])
+    state.detailChunks[chunk] = fetchJson("assets/data/detail-"+chunk+".json");
+  return state.detailChunks[chunk];
+}
+function loadSets(){
+  if (!state.sets) state.sets = fetchJson("assets/data/sets.json");
+  return state.sets;
+}
+function loadChase(id){
+  if (state.chaseOverride)
+    return Promise.resolve(state.chaseOverride[id] || []);
+  var chunk = chunkOf(id);
+  if (!state.chaseChunks[chunk])
+    state.chaseChunks[chunk] = fetchJson("assets/data/chase-"+chunk+".json");
+  return state.chaseChunks[chunk].then(function(data){ return data[id] || []; });
+}
+
+/* Set array: [setName,formName,format,gen,nature,item,ability,tera,moves,evs,ivs] */
+function showdownText(name, set){
+  var lines = [];
+  var form = set[1] || name;
+  lines.push(set[5] && set[5] !== "—" ? form+" @ "+set[5] : form);
+  if (set[6] && set[6] !== "—") lines.push("Ability: "+set[6]);
+  if (set[7]) lines.push("Tera Type: "+set[7]);
+  var ev = STAT_LABELS.filter(function(_,i){ return set[9][i] > 0; })
+    .map(function(l,i){ return set[9][STAT_LABELS.indexOf(l)]+" "+l; });
+  /* rebuild ev parts with correct indices */
+  ev = [];
+  STAT_LABELS.forEach(function(l,i){ if (set[9][i] > 0) ev.push(set[9][i]+" "+l); });
+  if (ev.length) lines.push("EVs: "+ev.join(" / "));
+  if (set[4] && set[4] !== "—") lines.push(set[4]+" Nature");
+  var iv = [];
+  STAT_LABELS.forEach(function(l,i){ if (set[10][i] !== 31) iv.push(set[10][i]+" "+l); });
+  if (iv.length) lines.push("IVs: "+iv.join(" / "));
+  set[8].forEach(function(m){ lines.push("- "+m); });
+  return lines.join("\n");
+}
+
+/* ---- detail ---- */
+var detailState = { setIndex:-1, chaseCatalog:"all", chaseSetType:"",
+  chasePricedOnly:false, chaseLimit:24, chaseRows:null, setsList:null, detail:null };
+
+function openDetail(id, push){
+  state.selectedId = id;
+  detailState = { setIndex:-1, chaseCatalog:"all", chaseSetType:"",
+    chasePricedOnly:false, chaseLimit:24, chaseRows:null, setsList:null, detail:null };
+  detailEl.hidden = false;
+  detailEl.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  if (push !== false && location.hash !== "#/pokemon/"+id)
+    history.pushState(null, "", "#/pokemon/"+id);
+  renderDetail();
+}
+function closeDetail(push){
+  state.selectedId = null;
+  detailEl.hidden = true;
+  detailEl.innerHTML = "";
+  document.body.style.overflow = "";
+  if (push !== false && location.hash) history.pushState(null, "", location.pathname + location.search);
+  renderGrid();
+}
+
+function statColor(v){ return v>=110 ? "#63bb5b" : v>=80 ? "#f3d23b" : v>=55 ? "#ff9c54" : "#e8352c"; }
+
+function buildCardHtml(p, detail){
+  var set = detailState.setIndex >= 0
+    ? (detail.alts[detailState.setIndex] || detail.build) : detail.build;
+  var isSuggested = p[5] === 0 && detailState.setIndex === -1;
+  var evRow = STAT_LABELS.map(function(_,i){
+    return '<td class="'+(set[9][i]>=252?"hot":"")+'">'+set[9][i]+"</td>"; }).join("");
+  var ivRow = STAT_LABELS.map(function(_,i){
+    return '<td class="'+(set[10][i]===0?"hot":"")+'">'+set[10][i]+"</td>"; }).join("");
+  var moves = set[8].length
+    ? '<div class="moves"><h4>Moves</h4><ul>'+
+      set[8].map(function(m){ return "<li>"+esc(m)+"</li>"; }).join("")+"</ul></div>"
+    : '<p class="build-note" style="margin-top:1rem">Moves aren\'t prescribed for a suggested build — pick STAB and coverage that fit your team.</p>';
+  return '<section class="build-card">'+
+    '<div class="build-head"><h3>'+esc(isSuggested ? "Suggested starter build" : set[0])+"</h3>"+
+    '<span class="build-tag">'+(isSuggested ? "NO SMOGON SET"
+      : "GEN "+set[3]+" "+esc(set[2].toUpperCase()))+"</span>"+
+    (set[1] !== p[1] ? '<span class="build-form">'+esc(set[1])+"</span>" : "")+"</div>"+
+    '<p class="build-note">'+(isSuggested
+      ? "No Smogon singles set exists for this Pokémon in any generation, so this starting point is derived from its base stats. Treat it as a sketch, not a tested set."
+      : "Smogon competitive singles set"+(detailState.setIndex>=0?" (alternate)":"")+" — the recommended build for this format.")+"</p>"+
+    '<dl class="build-grid">'+
+      "<div><dt>Nature</dt><dd>"+esc(set[4])+"</dd></div>"+
+      "<div><dt>Held item</dt><dd>"+esc(set[5])+"</dd></div>"+
+      "<div><dt>Ability</dt><dd>"+esc(set[6])+"</dd></div>"+
+      "<div><dt>Tera type</dt><dd>"+esc(set[7] || "—")+"</dd></div></dl>"+
+    '<div class="eviv"><table><thead><tr><th></th>'+
+      STAT_LABELS.map(function(l){ return "<th>"+l+"</th>"; }).join("")+
+      "</tr></thead><tbody>"+
+      "<tr><th>EVs</th>"+evRow+"</tr><tr><th>IVs</th>"+ivRow+"</tr>"+
+      "</tbody></table></div>"+moves+
+    '<button type="button" class="copy-btn" id="copy-set">Copy Showdown set</button>'+
+    '<p class="copy-status" id="copy-status" role="status" hidden></p>'+
+    "</section>";
+}
+
+function altSetsHtml(p, detail){
+  if (!detail.alts.length) return "";
+  var btns = '<button type="button" class="alt-btn" data-alt="-1" aria-pressed="'+
+    (detailState.setIndex===-1)+'">Recommended</button>' +
+    detail.alts.map(function(set,i){
+      var label = (set[1] !== p[1] ? set[1]+" · " : "") + set[0] +
+        " (Gen "+set[3]+" "+set[2]+")";
+      return '<button type="button" class="alt-btn" data-alt="'+i+'" aria-pressed="'+
+        (detailState.setIndex===i)+'">'+esc(label)+"</button>";
+    }).join("");
+  return '<section class="card"><h3 class="kicker">Other Smogon sets &amp; forms</h3>'+
+    '<div class="alt-sets">'+btns+"</div></section>";
+}
+
+/* Chase row: [setIdx,cardName,cardEnglishName,number,rarity,variant,pictureId,
+   priceUsd,tcgUsd,cmEur,change30d]  Set: [catalog,setName,setEnglishName,code,type,released] */
+function changeLabel(chg){
+  if (chg == null || Math.abs(chg) < 0.005) return "";
+  var pct = Math.abs(chg*100);
+  var text = pct > 999 ? ">999%" : pct.toFixed(pct>=10?0:1)+"%";
+  return (chg>0?"▲ ":"▼ ")+text+" 30d";
+}
+function priceSubline(row){
+  var parts = [];
+  if (row[8] != null) parts.push(moneyUsd(row[8])+" TCGplayer");
+  if (row[9] != null) parts.push(moneyEur(row[9])+" Cardmarket");
+  return parts.join(" · ");
+}
+function cardImgHtml(row, cls){
+  var alt = (row[2] || row[1]);
+  if (!row[6]) return '<span class="'+cls+' card-img-fallback" aria-hidden="true">'+
+    esc(row[3] || row[1])+"</span>";
+  return '<img class="'+cls+'" src="'+cardImgUrl(row[6])+'" alt="'+esc(alt)+
+    ' card" loading="lazy" data-card-img="'+esc(row[3] || row[1])+'">';
+}
+function wireCardImgFallbacks(root){
+  root.querySelectorAll("img[data-card-img]").forEach(function(img){
+    img.addEventListener("error", function(){
+      var span = document.createElement("span");
+      span.className = img.className + " card-img-fallback";
+      span.setAttribute("aria-hidden","true");
+      span.textContent = img.getAttribute("data-card-img");
+      img.replaceWith(span);
+    });
+  });
+}
+
+function chaseHtml(p){
+  var rows = detailState.chaseRows, sets = detailState.setsList;
+  var head = '<div class="chase-head"><h3>Chase cards</h3>'+
+    '<span class="chase-sub">Most expensive '+esc(p[1])+" card from every set</span>"+
+    '<button type="button" class="update-btn" id="chase-update">Update prices</button></div>'+
+    '<p class="chase-status" id="chase-status" role="status" hidden></p>';
+  if (rows === null)
+    return '<section class="card" id="chase-section">'+head+
+      '<p class="chase-status">Loading chase cards…</p></section>';
+  if (!rows.length)
+    return '<section class="card" id="chase-section">'+head+
+      '<p class="chase-status">No chase-card data for '+esc(p[1])+" in the tracked sets.</p></section>";
+
+  var countsByCatalog = [0,0,0];
+  rows.forEach(function(r){ countsByCatalog[sets[r[0]][0]]++; });
+  var topByCatalog = [0,1,2].map(function(cat){
+    return rows.find(function(r){ return sets[r[0]][0] === cat; });
+  }).filter(Boolean);
+  var topHtml = '<div class="top-chase">'+topByCatalog.map(function(row){
+    var set = sets[row[0]];
+    var setName = set[2] || set[1];
+    return "<article>"+cardImgHtml(row,"card-img")+
+      '<p class="top-lab">Top '+CATALOG_LABELS[set[0]]+"</p>"+
+      '<p class="top-price">'+(row[7]!=null?moneyUsd(row[7]):"—")+"</p>"+
+      '<p class="top-name">'+esc(row[1])+
+        (row[2] && row[2]!==row[1] ? " · "+esc(row[2]) : "")+"</p>"+
+      '<p class="top-set">'+esc(setName)+" "+esc(row[3])+"</p></article>";
+  }).join("")+"</div>";
+
+  var tabs = [["all","All",rows.length],["0","English",countsByCatalog[0]],
+    ["1","Japanese",countsByCatalog[1]],["2","简体中文",countsByCatalog[2]]]
+    .map(function(t){
+      return '<button type="button" class="tab" data-chase-cat="'+t[0]+'" aria-pressed="'+
+        (detailState.chaseCatalog===t[0])+'">'+t[1]+" "+t[2]+"</button>";
+    }).join("");
+  var setTypeOpts = '<option value="">All set types</option>' +
+    Object.keys(SET_TYPE_LABELS).map(function(v){
+      return '<option value="'+v+'"'+(detailState.chaseSetType===v?" selected":"")+">"+
+        SET_TYPE_LABELS[v]+"s</option>";
+    }).join("");
+  var filters = '<div class="chase-filters">'+tabs+
+    '<label><span class="sr-only">Set type</span><select id="chase-settype" aria-label="Set type">'+
+    setTypeOpts+"</select></label>"+
+    '<button type="button" class="priced-btn" id="chase-priced" aria-pressed="'+
+    detailState.chasePricedOnly+'">Priced only</button></div>';
+
+  var filteredRows = rows.filter(function(r){
+    var set = sets[r[0]];
+    if (detailState.chaseCatalog !== "all" && String(set[0]) !== detailState.chaseCatalog) return false;
+    if (detailState.chaseSetType && set[4] !== detailState.chaseSetType) return false;
+    if (detailState.chasePricedOnly && r[7] == null) return false;
+    return true;
+  });
+  var shown = filteredRows.slice(0, detailState.chaseLimit);
+  var listHtml;
+  if (!shown.length){
+    listHtml = '<p class="chase-status">No '+esc(p[1])+" chase cards match those filters.</p>";
+  } else {
+    listHtml = '<ul class="chase-list">'+shown.map(function(row){
+      var set = sets[row[0]];
+      var setEn = set[2] || set[1];
+      var meta = [CATALOG_LABELS[set[0]]];
+      if (row[3]) meta.push(row[3]);
+      if (row[4]) meta.push(row[4]);
+      if (row[5] && row[5] !== "Standard") meta.push(row[5]);
+      if (SET_TYPE_LABELS[set[4]] && set[4] !== "expansion") meta.push(SET_TYPE_LABELS[set[4]]);
+      var price = row[7] != null
+        ? '<p class="amt">'+moneyUsd(row[7])+'</p><p class="sub">'+esc(priceSubline(row))+"</p>"+
+          (changeLabel(row[10])
+            ? '<p class="chg '+(row[10]>0?"up":"down")+'">'+changeLabel(row[10])+"</p>" : "")
+        : '<p class="unpriced">No tracked<br>market price</p>';
+      return "<li>"+cardImgHtml(row,"chase-thumb")+
+        '<div class="chase-main"><p class="chase-name">'+esc(row[1])+
+          (row[2] && row[2]!==row[1] ? ' <span class="en">· '+esc(row[2])+"</span>" : "")+"</p>"+
+          '<p class="chase-set">'+esc(setEn)+
+            (set[2] && set[1]!==setEn ? " ("+esc(set[1])+")" : "")+
+            (set[3] ? " · "+esc(set[3]) : "")+
+            (set[5] ? " · "+esc(set[5].slice(0,4)) : "")+"</p>"+
+          '<p class="chase-meta">'+esc(meta.join(" · "))+"</p></div>"+
+        '<div class="chase-price">'+price+"</div></li>";
+    }).join("")+"</ul>";
+    if (filteredRows.length > shown.length){
+      listHtml += '<div class="more-row"><button type="button" class="more-btn" id="chase-more">'+
+        "Show more sets ("+shown.length+" of "+filteredRows.length+")</button></div>";
+    }
+  }
+  var foot = '<p class="chase-foot">One card per set: the priciest variant of '+esc(p[1])+
+    " in that set, raw ungraded. Ranked by USD-equivalent — TCGplayer market where listed, "+
+    "otherwise Cardmarket trend converted at the ECB rate. Tag Team / multi-Pokémon cards "+
+    "count for each Pokémon shown. Sets with no tracked price show their highest-rarity "+
+    esc(p[1])+" card instead. Traditional Chinese sets aren't price-tracked by the source, "+
+    "so Chinese here is Simplified Chinese. Prices as of "+esc(state.meta.priceDay)+
+    (state.pricesRefreshed ? " (refreshed this visit)" : "")+".</p>";
+  return '<section class="card" id="chase-section">'+head+topHtml+filters+listHtml+foot+"</section>";
+}
+
+function renderDetail(){
+  var id = state.selectedId;
+  var p = summary(id);
+  if (!p){ detailEl.innerHTML = '<p class="loading">That Pokémon isn\'t in the dex.</p>'; return; }
+  var m = mark(id);
+  var band = '<div class="detail-band"><div class="detail-band-inner">'+
+    '<button type="button" class="round-btn" id="detail-close" aria-label="Close detail">←</button>'+
+    '<span class="detail-dexno">'+dexNo(id)+" · Gen "+ROMAN[p[2]]+"</span>"+
+    '<span class="detail-nav">'+
+    '<button type="button" class="nav-btn" id="detail-prev" '+(id<=1?"disabled":"")+
+      ' aria-label="Previous Pokémon">‹ Prev</button>'+
+    '<button type="button" class="nav-btn" id="detail-next" '+(id>=state.meta.total?"disabled":"")+
+      ' aria-label="Next Pokémon">Next ›</button></span></div></div>';
+  var hero = '<section class="hero">'+
+    '<img src="'+artworkUrl(id)+'" alt="'+esc(p[1])+' official artwork" '+
+      'onerror="this.onerror=null;this.src=\''+spriteUrl(id)+'\'">'+
+    "<h2>"+esc(p[1])+"</h2>"+
+    '<p class="genus" id="hero-genus"></p>'+
+    '<div class="types">'+typeChips(p[3])+"</div>"+
+    '<div class="hero-marks">'+
+      '<button type="button" class="mark-btn '+(m.f?"fav-on":"")+'" id="mark-fav" aria-pressed="'+!!m.f+'">'+
+        (m.f?"★ Favorited":"☆ Favorite")+"</button>"+
+      '<button type="button" class="mark-btn '+(m.c?"caught-on":"")+'" id="mark-caught" aria-pressed="'+!!m.c+'">'+
+        (m.c?"● Caught":"○ Mark caught")+"</button></div></section>";
+  detailEl.innerHTML = band+'<div class="detail-body">'+hero+
+    '<div id="detail-sections"><p class="loading">Loading entry…</p></div></div>';
+  wireDetailChrome(p);
+
+  Promise.all([loadDetailChunk(id), loadSets(), loadChase(id)])
+    .then(function(results){
+      if (state.selectedId !== id) return;
+      var detail = results[0][id];
+      detailState.detail = detail;
+      detailState.setsList = state.chaseOverride ? state.chaseOverride.sets : results[1];
+      detailState.chaseRows = results[2];
+      renderDetailSections(p, detail);
+    })
+    .catch(function(err){
+      if (state.selectedId !== id) return;
+      document.getElementById("detail-sections").innerHTML =
+        '<p class="loading">Couldn\'t load this entry: '+esc(err.message)+"</p>";
+    });
+}
+
+function wireDetailChrome(p){
+  document.getElementById("detail-close").addEventListener("click", function(){ closeDetail(); });
+  var prev = document.getElementById("detail-prev");
+  var next = document.getElementById("detail-next");
+  if (prev) prev.addEventListener("click", function(){ openDetail(p[0]-1); });
+  if (next) next.addEventListener("click", function(){ openDetail(p[0]+1); });
+  document.getElementById("mark-fav").addEventListener("click", function(){
+    setMark(p[0], {f: !mark(p[0]).f}); renderDetail(); });
+  document.getElementById("mark-caught").addEventListener("click", function(){
+    setMark(p[0], {c: !mark(p[0]).c}); renderDetail(); });
+}
+
+function renderDetailSections(p, detail){
+  var id = p[0];
+  var genusEl = document.getElementById("hero-genus");
+  if (genusEl){
+    var bits = [];
+    if (detail.genus) bits.push(detail.genus);
+    if (detail.h > 0) bits.push((detail.h/10).toFixed(1)+" m");
+    if (detail.w > 0) bits.push((detail.w/10).toFixed(1)+" kg");
+    genusEl.textContent = bits.join(" · ");
+  }
+  var flavorCard = '<section class="card"><h3 class="kicker">Pokédex entry'+
+    (detail.fv ? " · Pokémon "+esc(flavorVersionLabel(detail.fv)) : "")+"</h3>"+
+    '<p class="flavor">'+esc(detail.flavor ||
+      "No English Pokédex entry on record for this Pokémon.")+"</p></section>";
+  var statsCard = '<section class="card"><h3 class="kicker">Base stats · BST '+p[4]+"</h3>"+
+    '<div class="stats">'+STAT_LABELS.map(function(l,i){
+      var v = detail.stats[i];
+      return '<div class="stat-row"><span class="lab">'+l+'</span><span class="val">'+v+"</span>"+
+        '<span class="stat-bar"><i style="width:'+Math.min(100,(v/180)*100)+
+        "%;background:"+statColor(v)+'"></i></span></div>';
+    }).join("")+"</div>"+
+    '<h3 class="kicker" style="margin-top:1.25rem">Abilities</h3>'+
+    '<div class="abilities">'+detail.abilities.map(function(a){
+      return '<span class="ability">'+esc(a[0])+(a[1]?' <small>(hidden)</small>':"")+"</span>";
+    }).join("")+"</div></section>";
+  var noteCard = '<section class="card"><label class="kicker" for="mon-note">Your note</label>'+
+    '<textarea class="note-area" id="mon-note" rows="3" placeholder="Notes on '+esc(p[1])+
+    ' — where you caught it, team ideas…">'+esc(mark(id).n || "")+"</textarea>"+
+    '<button type="button" class="save-btn" id="save-note" disabled>Save note</button> '+
+    '<span class="chase-sub" id="note-status" role="status"></span></section>';
+
+  document.getElementById("detail-sections").innerHTML =
+    flavorCard + statsCard + chaseHtml(p) +
+    '<div id="build-slot">'+buildCardHtml(p, detail)+"</div>" +
+    altSetsHtml(p, detail) + noteCard;
+  wireDetailSections(p, detail);
+}
+
+function wireDetailSections(p, detail){
+  wireCardImgFallbacks(detailEl);
+  var copyBtn = document.getElementById("copy-set");
+  if (copyBtn) copyBtn.addEventListener("click", function(){
+    var set = detailState.setIndex >= 0
+      ? (detail.alts[detailState.setIndex] || detail.build) : detail.build;
+    var text = showdownText(p[1], set);
+    var status = document.getElementById("copy-status");
+    function done(ok){
+      status.hidden = false;
+      status.textContent = ok
+        ? "Copied — paste it into Pokémon Showdown's teambuilder."
+        : "Copy failed in this browser — the build is shown above.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); },
+        function(){ fallbackCopy(); });
+    } else fallbackCopy();
+    function fallbackCopy(){
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta); done(ok);
+      } catch(e){ done(false); }
+    }
+  });
+  detailEl.querySelectorAll("[data-alt]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      detailState.setIndex = Number(btn.getAttribute("data-alt"));
+      document.getElementById("build-slot").innerHTML = buildCardHtml(p, detail);
+      detailEl.querySelectorAll("[data-alt]").forEach(function(b){
+        b.setAttribute("aria-pressed",
+          String(Number(b.getAttribute("data-alt")) === detailState.setIndex));
+      });
+      wireDetailSections(p, detail);
+    });
+  });
+  var noteArea = document.getElementById("mon-note");
+  var saveBtn = document.getElementById("save-note");
+  if (noteArea && saveBtn){
+    noteArea.addEventListener("input", function(){
+      saveBtn.disabled = noteArea.value === (mark(p[0]).n || "");
+    });
+    saveBtn.addEventListener("click", function(){
+      setMark(p[0], {n: noteArea.value});
+      saveBtn.disabled = true;
+      document.getElementById("note-status").textContent = "Saved in this browser.";
+    });
+  }
+  wireChase(p, detail);
+}
+
+function wireChase(p, detail){
+  var updateBtn = document.getElementById("chase-update");
+  if (updateBtn) updateBtn.addEventListener("click", function(){
+    confirmUpdatePrices(document.getElementById("chase-status"));
+  });
+  detailEl.querySelectorAll("[data-chase-cat]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      detailState.chaseCatalog = btn.getAttribute("data-chase-cat");
+      detailState.chaseLimit = 24; refreshChaseSection(p, detail);
+    });
+  });
+  var setType = document.getElementById("chase-settype");
+  if (setType) setType.addEventListener("change", function(){
+    detailState.chaseSetType = setType.value;
+    detailState.chaseLimit = 24; refreshChaseSection(p, detail);
+  });
+  var priced = document.getElementById("chase-priced");
+  if (priced) priced.addEventListener("click", function(){
+    detailState.chasePricedOnly = !detailState.chasePricedOnly;
+    detailState.chaseLimit = 24; refreshChaseSection(p, detail);
+  });
+  var more = document.getElementById("chase-more");
+  if (more) more.addEventListener("click", function(){
+    detailState.chaseLimit += 24; refreshChaseSection(p, detail);
+  });
+}
+function refreshChaseSection(p, detail){
+  var section = document.getElementById("chase-section");
+  if (!section) return;
+  var tmp = document.createElement("div");
+  tmp.innerHTML = chaseHtml(p);
+  section.replaceWith(tmp.firstChild);
+  wireCardImgFallbacks(detailEl);
+  wireChase(p, detail);
+}
+
+/* ---- live price refresh from CardCorpus (this visit only) ---- */
+var VARIANT_AXIS_LABELS = {first_edition:"1st Edition",shadowless:"Shadowless",holo:"Holo",
+  reverse_holo:"Reverse Holo",pokeball_pattern:"Poké Ball pattern",
+  masterball_pattern:"Master Ball pattern",mirror_holo:"Mirror Holo"};
+function variantLabel(variant){
+  if (variant.name && variant.name !== "Standard") return variant.name;
+  var parts = [];
+  ["edition","finish","stamp","material","serialCode"].forEach(function(axis){
+    var value = variant[axis];
+    if (value && value !== "non_holo" && value !== "unlimited"){
+      parts.push(VARIANT_AXIS_LABELS[value] || value.split("_").map(function(w){
+        return w.charAt(0).toUpperCase()+w.slice(1); }).join(" "));
+    }
+  });
+  var uniq = parts.filter(function(v,i){ return parts.indexOf(v) === i; });
+  return uniq.length ? uniq.join(" · ") : "Standard";
+}
+function fetchJsonOrNull(url){
+  return fetch(url).then(function(res){ return res.ok ? res.json() : null; })
+    .catch(function(){ return null; });
+}
+function pool(items, size, fn){
+  var results = new Array(items.length), next = 0;
+  function worker(){
+    if (next >= items.length) return Promise.resolve();
+    var i = next++;
+    return fn(items[i]).then(function(r){ results[i] = r; return worker(); });
+  }
+  var workers = [];
+  for (var w = 0; w < Math.min(size, items.length); w++) workers.push(worker());
+  return Promise.all(workers).then(function(){ return results; });
+}
+
+var updatingPrices = false, updateArmed = false, updateArmTimer = null;
+function confirmUpdatePrices(statusEl){
+  if (updatingPrices) return;
+  if (!updateArmed){
+    updateArmed = true;
+    var msg = "This re-fetches ~900 sets from CardCorpus and takes a few minutes. "+
+      "Tap Update prices again to start.";
+    if (statusEl){ statusEl.hidden = false; statusEl.textContent = msg; }
+    bandStatus(msg);
+    clearTimeout(updateArmTimer);
+    updateArmTimer = setTimeout(function(){ updateArmed = false; bandStatus(""); }, 8000);
+    return;
+  }
+  updateArmed = false;
+  clearTimeout(updateArmTimer);
+  updatePrices(statusEl);
+}
+
+function updatePrices(statusEl){
+  updatingPrices = true;
+  var headerBtn = document.getElementById("header-update");
+  headerBtn.disabled = true; headerBtn.textContent = "Updating…";
+  function progress(msg){
+    bandStatus(msg);
+    var el = document.getElementById("chase-status");
+    if (el){ el.hidden = false; el.textContent = msg; }
+    else if (statusEl){ statusEl.hidden = false; statusEl.textContent = msg; }
+  }
+  progress("Fetching latest prices from CardCorpus…");
+
+  var catalogs = [{id:"english",language:"en",idx:0},
+                  {id:"japanese",language:"ja",idx:1},
+                  {id:"zh-hans",language:"zh-Hans",idx:2}];
+  var newSets = [], setIndexById = {}, rowsByDex = {}, priceDay = "";
+
+  Promise.all([
+    fetchJsonOrNull("https://prices.cardcorpus.com/rates.json"),
+    fetchJsonOrNull("https://pokemon.cardcorpus.com/v1/vocabulary.json")
+  ]).then(function(res){
+    var rates = res[0], vocab = res[1];
+    var usdPerEur = (rates && rates.rates && rates.rates.USD) || 1.08;
+    var tierRank = {}, rarityRank = {};
+    if (vocab && vocab.rarityTier)
+      Object.keys(vocab.rarityTier).forEach(function(t){
+        tierRank[t] = vocab.rarityTier[t].rank || 0; });
+    if (vocab && vocab.rarity)
+      Object.keys(vocab.rarity).forEach(function(r){
+        rarityRank[r] = tierRank[vocab.rarity[r].tier] || 0; });
+
+    var chain = Promise.resolve(), doneSets = 0, totalSets = 0;
+    catalogs.forEach(function(catalog){
+      chain = chain.then(function(){
+        return fetchJson("https://pokemon.cardcorpus.com/v1/sets/"+catalog.id+".json")
+          .then(function(data){
+            var mine = (data.sets || []).filter(function(s){
+              return s.language === catalog.language; });
+            totalSets += mine.length;
+            return pool(mine, 10, function(setMeta){
+              return Promise.all([
+                fetchJsonOrNull("https://pokemon.cardcorpus.com/v1/sets/"+setMeta.id+".json"),
+                fetchJsonOrNull("https://prices.cardcorpus.com/"+setMeta.id+".json")
+              ]).then(function(pair){
+                doneSets++;
+                if (doneSets % 25 === 0 || doneSets === totalSets)
+                  progress("Fetching "+CATALOG_LABELS[catalog.idx]+" sets… "+
+                    doneSets.toLocaleString()+" sets done");
+                var setData = pair[0], prices = pair[1];
+                if (!setData) return;
+                if (prices && prices.day && prices.day > priceDay) priceDay = prices.day;
+                var priceCards = (prices && prices.cards) || {};
+                var priceSummary = (prices && prices.summary) || {};
+                var best = {};
+                (setData.cards || []).forEach(function(card){
+                  var speciesIds = (card.species || [])
+                    .map(function(sp){ return sp.id; })
+                    .filter(function(id){ return typeof id === "number" && id > 0; });
+                  if (!speciesIds.length) return;
+                  var rank = rarityRank[card.rarity] || 0;
+                  (card.variants || []).forEach(function(variant){
+                    if (variant.role === "test" || variant.role === "oversized") return;
+                    var vp = (priceCards[card.id] || {})[variant.id] || {};
+                    var tcg = vp.tcgplayer ? vp.tcgplayer.price : null;
+                    var cm = vp.cardmarket ? vp.cardmarket.price : null;
+                    var priceUsd = tcg != null ? tcg : (cm != null ? cm * usdPerEur : null);
+                    var source = tcg != null ? "tcgplayer" : (cm != null ? "cardmarket" : "");
+                    var summary = (priceSummary[card.id] || {})[variant.id] || {};
+                    var chg = summary.change30d ? summary.change30d[source] : null;
+                    if (chg === undefined) chg = null;
+                    speciesIds.forEach(function(dexId){
+                      var score = priceUsd == null ? -1 : priceUsd;
+                      var cur = best[dexId];
+                      if (!cur || score > cur.score ||
+                          (score === cur.score && rank > cur.rank)){
+                        best[dexId] = { score:score, rank:rank, row:[
+                          setMeta, catalog.idx, card, variant, priceUsd, tcg, cm, chg] };
+                      }
+                    });
+                  });
+                });
+                Object.keys(best).forEach(function(dexId){
+                  var b = best[dexId], setMeta2 = b.row[0];
+                  if (!(setMeta2.id in setIndexById)){
+                    setIndexById[setMeta2.id] = newSets.length;
+                    var en = setMeta2.englishName || setMeta2.name;
+                    newSets.push([b.row[1], setMeta2.name,
+                      en === setMeta2.name ? "" : en,
+                      setMeta2.printedCode || setMeta2.code || "",
+                      setMeta2.type, (setMeta2.released && setMeta2.released.date) || ""]);
+                  }
+                  var card = b.row[2], variant = b.row[3];
+                  var r2 = function(v){ return v == null ? null : Math.round(v*100)/100; };
+                  var row = [setIndexById[setMeta2.id], card.name,
+                    (card.englishName && card.englishName !== card.name) ? card.englishName : "",
+                    (card.number && card.number.printed) || "", card.rarity || "",
+                    variantLabel(variant),
+                    (variant.picture && variant.picture.front && variant.picture.front.image) ||
+                      (card.picture && card.picture.front && card.picture.front.image) || "",
+                    r2(b.row[4]), r2(b.row[5]), r2(b.row[6]),
+                    b.row[7] == null ? null : Math.round(b.row[7]*10000)/10000];
+                  if (!rowsByDex[dexId]) rowsByDex[dexId] = [];
+                  rowsByDex[dexId].push(row);
+                });
+              });
+            });
+          });
+      });
+    });
+    return chain;
+  }).then(function(){
+    var winners = 0;
+    Object.keys(rowsByDex).forEach(function(dexId){
+      rowsByDex[dexId].sort(function(a,b){
+        return (b[7]==null?-1:b[7]) - (a[7]==null?-1:a[7]); });
+      winners += rowsByDex[dexId].length;
+      var p = summary(Number(dexId));
+      if (p){
+        var top = rowsByDex[dexId].find(function(r){ return r[7] != null; });
+        p[8] = top ? top[7] : null;
+        p[9] = rowsByDex[dexId].length;
+      }
+    });
+    rowsByDex.sets = newSets;
+    state.chaseOverride = rowsByDex;
+    state.pricesRefreshed = true;
+    if (priceDay) state.meta.priceDay = priceDay;
+    state.meta.chaseSets = newSets.length;
+    state.meta.chaseWinners = winners;
+    progress("Chase cards updated — "+newSets.length.toLocaleString()+" sets, "+
+      winners.toLocaleString()+" winners, prices as of "+state.meta.priceDay+
+      ". (This visit only; reload returns to the snapshot.)");
+    renderCounts(); renderFooter();
+    if (state.selectedId == null) renderGrid();
+    else {
+      detailState.setsList = newSets;
+      detailState.chaseRows = rowsByDex[state.selectedId] || [];
+      detailState.chaseLimit = 24;
+      if (detailState.detail)
+        refreshChaseSection(summary(state.selectedId), detailState.detail);
+      var el = document.getElementById("chase-status");
+      if (el){ el.hidden = false; el.textContent = bandStatusEl.textContent; }
+    }
+  }).catch(function(err){
+    progress("Price update stopped: "+err.message+". Showing the snapshot prices.");
+  }).then(function(){
+    updatingPrices = false;
+    headerBtn.disabled = false; headerBtn.textContent = "Update prices";
+  });
+}
+
+/* ---- init ---- */
+document.getElementById("search").addEventListener("input", function(e){
+  state.search = e.target.value; state.limit = 60;
+  if (state.selectedId == null) renderGrid();
+});
+document.getElementById("header-update").addEventListener("click", function(){
+  confirmUpdatePrices(null);
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && state.selectedId != null) closeDetail();
+});
+window.addEventListener("popstate", function(){
+  var match = /^#\/pokemon\/(\d+)$/.exec(location.hash);
+  if (match && summary(Number(match[1]))) openDetail(Number(match[1]), false);
+  else if (state.selectedId != null) closeDetail(false);
+});
+
+fetchJson("assets/data/dex.json").then(function(data){
+  state.meta = data.meta;
+  state.pokemon = data.pokemon;
+  data.pokemon.forEach(function(p){ state.byId[p[0]] = p; });
+  renderGrid();
+  renderFooter();
+  var match = /^#\/pokemon\/(\d+)$/.exec(location.hash);
+  if (match && summary(Number(match[1]))) openDetail(Number(match[1]), false);
+}).catch(function(err){
+  appEl.innerHTML = '<p class="loading">Couldn\'t load the dex data ('+esc(err.message)+
+    "). If you opened this file directly, serve it over HTTP instead — "+
+    "the data files load relative to this page.</p>";
+  document.getElementById("counts").textContent = "Couldn't load the dex.";
+});
+</script>
+</body>
+</html>
